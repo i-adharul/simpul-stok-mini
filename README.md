@@ -52,7 +52,7 @@ User 1 ─── * Movement * ─── 1 Product
 server/    Express REST API
 client/    React client
 docs/      PRD.md (product plan and stories)
-data/      products.json (seed data)
+data/      products.json, movements.json (seed data)
 api_doc.md API documentation
 ```
 
