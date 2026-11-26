@@ -5,7 +5,7 @@ const { signToken } = require("../helpers/jwt");
 class UserController {
   static async register(req, res, next) {
     try {
-      const { email, password } = req.body;
+      const { email, password } = req.body || {};
 
       // role from the body is ignored: register always creates staff
       const user = await User.create({ email, password });
@@ -22,7 +22,7 @@ class UserController {
 
   static async login(req, res, next) {
     try {
-      const { email, password } = req.body;
+      const { email, password } = req.body || {};
 
       if (!email) throw { name: "BadRequest", message: "Email is required" };
       if (!password) throw { name: "BadRequest", message: "Password is required" };
