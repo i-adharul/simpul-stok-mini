@@ -9,11 +9,11 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  // Used by the normal form (/login) and the demo buttons (/demo-login).
+  async function login(url, body) {
     try {
       setLoading(true);
-      const { data } = await http.post("/login", { email, password });
+      const { data } = await http.post(url, body);
 
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("email", data.email);
@@ -27,10 +27,37 @@ export default function LoginPage() {
     }
   }
 
+  function handleSubmit(e) {
+    e.preventDefault();
+    login("/login", { email, password });
+  }
+
   return (
     <>
       <h2 className="text-2xl font-bold tracking-tight">Masuk ke Simpul</h2>
-      <p className="text-base-content/70 mt-1.5 mb-7">Kelola stok gudang Anda.</p>
+      <p className="text-base-content/70 mt-1.5 mb-6">Kelola stok gudang Anda.</p>
+
+      <p className="text-sm font-semibold mb-2">Coba tanpa password</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={loading}
+          onClick={() => login("/demo-login", { role: "admin" })}
+        >
+          Masuk sebagai Admin
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline btn-primary"
+          disabled={loading}
+          onClick={() => login("/demo-login", { role: "staff" })}
+        >
+          Masuk sebagai Staff
+        </button>
+      </div>
+
+      <div className="divider text-xs text-base-content/60 my-6">atau masuk dengan email</div>
 
       <form className="space-y-5" onSubmit={handleSubmit}>
         <label className="block space-y-1.5">
