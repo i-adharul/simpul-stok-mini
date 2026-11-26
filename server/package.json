@@ -6,7 +6,8 @@
   "scripts": {
     "test": "jest --runInBand --forceExit",
     "start": "node bin/www.js",
-    "dev": "nodemon bin/www.js"
+    "dev": "nodemon bin/www.js",
+    "reset:demo": "sequelize-cli db:seed:all"
   },
   "keywords": [],
   "author": "",
