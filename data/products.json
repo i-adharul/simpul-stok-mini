@@ -1,0 +1,12 @@
+[
+  { "name": "Kopi Arabika Gayo", "unit": "kg", "stock": 12 },
+  { "name": "Kopi Robusta Lampung", "unit": "kg", "stock": 20 },
+  { "name": "Gula Aren", "unit": "kg", "stock": 25 },
+  { "name": "Susu UHT 1L", "unit": "pcs", "stock": 48 },
+  { "name": "Teh Hitam", "unit": "box", "stock": 8 },
+  { "name": "Cokelat Bubuk", "unit": "kg", "stock": 5 },
+  { "name": "Sirup Vanila", "unit": "pcs", "stock": 10 },
+  { "name": "Gelas Plastik 16oz", "unit": "box", "stock": 15 },
+  { "name": "Sedotan Kertas", "unit": "box", "stock": 6 },
+  { "name": "Tisu", "unit": "box", "stock": 30 }
+]
