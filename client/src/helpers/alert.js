@@ -27,13 +27,15 @@ function primaryColor() {
   return getComputedStyle(document.documentElement).getPropertyValue("--color-primary");
 }
 
-export function showError(err) {
+// target: pass the open <dialog>, otherwise the alert is drawn behind the modal and cannot be clicked.
+export function showError(err, target = "body") {
   const message = err.response?.data?.message;
   return Swal.fire({
     icon: "error",
     title: "Gagal",
     text: message ? messages[message] || message : "Tidak bisa terhubung ke server. Coba lagi sebentar.",
     confirmButtonColor: primaryColor(),
+    target,
   });
 }
 
