@@ -25,10 +25,15 @@ export const productSlice = createSlice({
       state.loading = false;
       state.error = action.payload;
     },
+    // After a stock movement: use the product from the server response, no refetch needed.
+    updateStock: (state, action) => {
+      const product = state.data.find((el) => el.id === action.payload.id);
+      if (product) product.stock = action.payload.stock;
+    },
   },
 });
 
-export const { fetchPending, fetchSuccess, fetchError } = productSlice.actions;
+export const { fetchPending, fetchSuccess, fetchError, updateStock } = productSlice.actions;
 
 export const fetchProducts = (search = "") => async (dispatch) => {
   try {
