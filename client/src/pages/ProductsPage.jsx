@@ -1,4 +1,80 @@
-// Placeholder until E2-02 (product cards, search).
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchProducts } from "../features/productSlice";
+import ProductCard from "../components/ProductCard";
+
 export default function ProductsPage() {
-  return <h1 className="text-2xl font-bold">Produk</h1>;
+  const { data, loading, error } = useSelector((state) => state.product);
+  const dispatch = useDispatch();
+  const [search, setSearch] = useState("");
+
+  // Wait until typing stops before asking the server.
+  useEffect(() => {
+    const timer = setTimeout(() => dispatch(fetchProducts(search.trim())), 300);
+    return () => clearTimeout(timer);
+  }, [search, dispatch]);
+
+  let content;
+  if (loading && data.length === 0) {
+    content = (
+      <div className="py-16 grid place-items-center">
+        <span className="loading loading-spinner loading-lg text-primary"></span>
+      </div>
+    );
+  } else if (error) {
+    content = (
+      <div className="bg-white border border-base-300 rounded-xl p-8 text-center">
+        <p className="font-semibold">Produk gagal dimuat</p>
+        <p className="text-sm text-base-content/70 mt-1">Periksa koneksi Anda, lalu coba lagi.</p>
+        <button className="btn btn-primary btn-sm mt-4" onClick={() => dispatch(fetchProducts(search.trim()))}>
+          Coba lagi
+        </button>
+      </div>
+    );
+  } else if (data.length === 0) {
+    content = (
+      <div className="bg-white border border-base-300 rounded-xl p-8 text-center">
+        {search.trim() ? (
+          <>
+            <p className="font-semibold">Tidak ada produk dengan nama "{search.trim()}"</p>
+            <p className="text-sm text-base-content/70 mt-1">Coba kata lain, atau kosongkan pencarian.</p>
+          </>
+        ) : (
+          <>
+            <p className="font-semibold">Belum ada produk</p>
+            <p className="text-sm text-base-content/70 mt-1">Produk yang ditambahkan Admin akan muncul di sini.</p>
+          </>
+        )}
+      </div>
+    );
+  } else {
+    content = (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {data.map((el) => (
+          <ProductCard key={el.id} product={el} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-baseline gap-3">
+        <h1 className="text-2xl font-bold">Produk</h1>
+        {!loading && !error && <span className="text-sm text-base-content/70">{data.length} produk</span>}
+      </div>
+
+      <div className="bg-white border border-base-300 rounded-xl p-3">
+        <input
+          type="search"
+          className="input w-full sm:w-80"
+          placeholder="Cari nama produk..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {content}
+    </div>
+  );
 }
