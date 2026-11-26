@@ -27,6 +27,11 @@ function primaryColor() {
   return getComputedStyle(document.documentElement).getPropertyValue("--color-primary");
 }
 
+// An open <dialog> makes the rest of the page inert, so the alert goes inside it to stay clickable.
+function alertTarget() {
+  return document.querySelector("dialog[open]") || "body";
+}
+
 export function showError(err) {
   const message = err.response?.data?.message;
   return Swal.fire({
@@ -34,9 +39,10 @@ export function showError(err) {
     title: "Gagal",
     text: message ? messages[message] || message : "Tidak bisa terhubung ke server. Coba lagi sebentar.",
     confirmButtonColor: primaryColor(),
+    target: alertTarget(),
   });
 }
 
 export function showSuccess(title, text) {
-  return Swal.fire({ icon: "success", title, text, confirmButtonColor: primaryColor() });
+  return Swal.fire({ icon: "success", title, text, confirmButtonColor: primaryColor(), target: alertTarget() });
 }
