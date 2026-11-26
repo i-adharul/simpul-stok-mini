@@ -90,3 +90,23 @@ npm test
 ## API
 
 See [api_doc.md](api_doc.md).
+
+## Operations
+
+### Daily demo reset
+
+The demo database is restored every day at 03:00 WIB, whatever the last visitor did. The reset runs the seeder, which empties the tables, restarts the ids, and inserts the demo data again (2 users, 10 products, 20 movements, stock computed from the movements). It can be run any number of times: sequelize-cli does not record seeders by default.
+
+```bash
+cd server
+npm run reset:demo
+```
+
+On the server, one crontab line (`crontab -e`). Cron uses the server clock, which is UTC on EC2, so 03:00 WIB is 20:00 UTC:
+
+```
+0 20 * * * cd /home/ubuntu/simpul-stok-mini/server && NODE_ENV=production npm run reset:demo >> /home/ubuntu/logs/simpul-stok-mini-reset.log 2>&1
+```
+
+Adjust the paths to the real checkout and create the log folder first (`mkdir -p /home/ubuntu/logs`). If Node.js was installed with nvm, cron does not see it: use the full path from `which npm`. `sequelize-cli` is a dev dependency, so install the server with `npm ci` (not `--omit=dev`).
+
