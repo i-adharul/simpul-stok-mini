@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import http from "../helpers/http";
 import { showError } from "../helpers/alert";
+import { saveSession } from "../helpers/session";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -14,11 +15,7 @@ export default function LoginPage() {
     try {
       setLoading(true);
       const { data } = await http.post(url, body);
-
-      localStorage.setItem("access_token", data.access_token);
-      localStorage.setItem("email", data.email);
-      localStorage.setItem("role", data.role);
-
+      saveSession(data);
       navigate("/products");
     } catch (err) {
       showError(err);
