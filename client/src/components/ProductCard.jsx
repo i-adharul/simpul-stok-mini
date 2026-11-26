@@ -1,4 +1,4 @@
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, onMove }) {
   const isLow = product.stock <= 5;
 
   return (
@@ -16,6 +16,14 @@ export default function ProductCard({ product }) {
         <p className={`text-2xl font-bold tabular-nums ${isLow ? "text-error" : ""}`}>
           {product.stock} <span className="text-sm font-medium text-base-content/60">{product.unit}</span>
         </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 mt-auto">
+        <button className="btn btn-sm btn-outline border-base-300 text-success" onClick={() => onMove(product, "in")}>
+          + Masuk
+        </button>
+        <button className="btn btn-sm btn-outline border-base-300 text-error" onClick={() => onMove(product, "out")}>
+          − Keluar
+        </button>
       </div>
     </div>
   );
