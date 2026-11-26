@@ -1,18 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useOutletContext } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProducts } from "../features/productSlice";
 import ProductCard from "../components/ProductCard";
+import AddProductModal from "../components/AddProductModal";
 
 export default function ProductsPage() {
   const { data, loading, error } = useSelector((state) => state.product);
   const dispatch = useDispatch();
+  const { role } = useOutletContext();
   const [search, setSearch] = useState("");
+  const modalRef = useRef(null);
 
-  // Wait until typing stops before asking the server.
+  // Wait until typing stops before asking the server. Also reloads after a role switch.
   useEffect(() => {
     const timer = setTimeout(() => dispatch(fetchProducts(search.trim())), 300);
     return () => clearTimeout(timer);
-  }, [search, dispatch]);
+  }, [search, role, dispatch]);
 
   let content;
   if (loading && data.length === 0) {
@@ -59,10 +63,20 @@ export default function ProductsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-2xl font-bold">Produk</h1>
-        {!loading && !error && <span className="text-sm text-base-content/70">{data.length} produk</span>}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-2xl font-bold">Produk</h1>
+          {!loading && !error && <span className="text-sm text-base-content/70">{data.length} produk</span>}
+        </div>
+        {/* Hidden for staff; the server still answers 403 if staff calls the API. */}
+        {role === "admin" && (
+          <button className="btn btn-primary" onClick={() => modalRef.current.showModal()}>
+            + Tambah produk
+          </button>
+        )}
       </div>
+
+      <AddProductModal modalRef={modalRef} onAdded={() => dispatch(fetchProducts(search.trim()))} />
 
       <div className="bg-white border border-base-300 rounded-xl p-3">
         <input
