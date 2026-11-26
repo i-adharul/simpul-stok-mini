@@ -1,0 +1,22 @@
+[
+  { "ProductId": 1, "UserId": 1, "type": "in", "qty": 20, "note": "Stok awal", "daysAgo": 14 },
+  { "ProductId": 2, "UserId": 1, "type": "in", "qty": 25, "note": "Stok awal", "daysAgo": 14 },
+  { "ProductId": 3, "UserId": 1, "type": "in", "qty": 30, "note": "Stok awal", "daysAgo": 13 },
+  { "ProductId": 4, "UserId": 1, "type": "in", "qty": 60, "note": "Stok awal", "daysAgo": 13 },
+  { "ProductId": 5, "UserId": 1, "type": "in", "qty": 10, "note": "Stok awal", "daysAgo": 12 },
+  { "ProductId": 6, "UserId": 1, "type": "in", "qty": 8, "note": "Stok awal", "daysAgo": 12 },
+  { "ProductId": 7, "UserId": 1, "type": "in", "qty": 12, "note": "Stok awal", "daysAgo": 11 },
+  { "ProductId": 8, "UserId": 1, "type": "in", "qty": 20, "note": "Stok awal", "daysAgo": 11 },
+  { "ProductId": 9, "UserId": 1, "type": "in", "qty": 10, "note": "Stok awal", "daysAgo": 10 },
+  { "ProductId": 10, "UserId": 2, "type": "in", "qty": 30, "note": "Kiriman supplier", "daysAgo": 9 },
+  { "ProductId": 1, "UserId": 2, "type": "out", "qty": 5, "note": "Pemakaian bar", "daysAgo": 7 },
+  { "ProductId": 2, "UserId": 2, "type": "out", "qty": 5, "note": "Pemakaian bar", "daysAgo": 6 },
+  { "ProductId": 6, "UserId": 2, "type": "out", "qty": 3, "note": "Menu cokelat panas", "daysAgo": 5 },
+  { "ProductId": 5, "UserId": 2, "type": "out", "qty": 7, "note": "Pemakaian bar", "daysAgo": 4 },
+  { "ProductId": 1, "UserId": 1, "type": "out", "qty": 3, "note": "Sampel untuk pelanggan", "daysAgo": 3 },
+  { "ProductId": 8, "UserId": 2, "type": "out", "qty": 5, "note": "Pemakaian bar", "daysAgo": 3 },
+  { "ProductId": 3, "UserId": 2, "type": "out", "qty": 5, "note": "Pemakaian dapur", "daysAgo": 2 },
+  { "ProductId": 7, "UserId": 2, "type": "out", "qty": 2, "note": "Pemakaian bar", "daysAgo": 2 },
+  { "ProductId": 4, "UserId": 2, "type": "out", "qty": 12, "note": "Pemakaian bar", "daysAgo": 1 },
+  { "ProductId": 9, "UserId": 2, "type": "out", "qty": 8, "note": "Pemakaian bar", "daysAgo": 1 }
+]
