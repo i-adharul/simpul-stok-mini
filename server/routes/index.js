@@ -3,6 +3,7 @@ const { sequelize } = require("../models");
 const UserController = require("../controllers/UserController");
 const ProductController = require("../controllers/ProductController");
 const authentication = require("../middlewares/authentication");
+const authorization = require("../middlewares/authorization");
 const router = express.Router();
 
 router.get("/health", async (req, res) => {
@@ -21,5 +22,6 @@ router.post("/demo-login", UserController.demoLogin);
 router.use(authentication);
 
 router.get("/products", ProductController.getProducts);
+router.post("/products", authorization, ProductController.addProduct);
 
 module.exports = router;
