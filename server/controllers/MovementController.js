@@ -1,6 +1,27 @@
-const { Product, Movement, sequelize } = require("../models");
+const { Product, Movement, User, sequelize } = require("../models");
 
 class MovementController {
+  static async getMovements(req, res, next) {
+    try {
+      const movements = await Movement.findAll({
+        attributes: ["id", "type", "qty", "note", "createdAt"],
+        include: [
+          { model: Product, attributes: ["id", "name", "unit"] },
+          { model: User, attributes: ["id", "email"] },
+        ],
+        // id breaks ties when two movements have the same createdAt.
+        order: [
+          ["createdAt", "DESC"],
+          ["id", "DESC"],
+        ],
+      });
+
+      res.status(200).json(movements);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async create(req, res, next) {
     const t = await sequelize.transaction();
     try {

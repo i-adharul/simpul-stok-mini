@@ -201,3 +201,75 @@ describe("POST /products/:id/movements", () => {
     expect(await Movement.count({ where: { ProductId: product.id } })).toBe(1);
   });
 });
+
+describe("GET /movements", () => {
+  let admin;
+  let adminToken;
+  let product;
+
+  beforeAll(async () => {
+    await queryInterface.bulkDelete("Movements", null, options);
+    admin = await User.create({ email: "movement.admin@mail.com", password: "admintest", role: "admin" });
+    adminToken = signToken({ id: admin.id, email: admin.email, role: admin.role });
+    product = await makeProduct(10);
+  });
+
+  test("200 - should return [] when there are no movements", async () => {
+    const { status, body } = await request(app).get("/movements").set("Authorization", `Bearer ${staffToken}`);
+
+    expect(status).toBe(200);
+    expect(body).toEqual([]);
+  });
+
+  test("401 - should fail without a token", async () => {
+    const { status, body } = await request(app).get("/movements");
+
+    expect(status).toBe(401);
+    expect(body).toHaveProperty("message", "Invalid token");
+  });
+
+  test("200 - newest first, with product and user, exact keys, no password", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const row = (UserId, type, qty, note, time) => ({
+      ProductId: product.id,
+      UserId,
+      type,
+      qty,
+      note,
+      createdAt: new Date(time),
+      updatedAt: new Date(time),
+    });
+    // Inserted oldest first; the last two share the same createdAt to check the id tie-break.
+    await queryInterface.bulkInsert("Movements", [
+      row(admin.id, "in", 10, "Stok awal", now - 3 * day),
+      row(staff.id, "out", 2, null, now - 2 * day),
+      row(staff.id, "out", 1, "Sama waktu A", now - day),
+      row(admin.id, "in", 4, "Sama waktu B", now - day),
+    ]);
+
+    const { status, body } = await request(app).get("/movements").set("Authorization", `Bearer ${staffToken}`);
+
+    expect(status).toBe(200);
+    expect(body.map((el) => el.note)).toEqual(["Sama waktu B", "Sama waktu A", null, "Stok awal"]);
+
+    expect(Object.keys(body[0]).sort()).toEqual(["Product", "User", "createdAt", "id", "note", "qty", "type"]);
+    expect(Object.keys(body[0].Product).sort()).toEqual(["id", "name", "unit"]);
+    expect(Object.keys(body[0].User).sort()).toEqual(["email", "id"]);
+    expect(body[0]).toMatchObject({
+      type: "in",
+      qty: 4,
+      Product: { id: product.id, name: product.name, unit: "pcs" },
+      User: { id: admin.id, email: "movement.admin@mail.com" },
+    });
+    expect(body[1].User).toEqual({ id: staff.id, email: "movement.staff@mail.com" });
+    expect(JSON.stringify(body)).not.toContain("password");
+  });
+
+  test("200 - admin gets the same list", async () => {
+    const { status, body } = await request(app).get("/movements").set("Authorization", `Bearer ${adminToken}`);
+
+    expect(status).toBe(200);
+    expect(body).toHaveLength(4);
+  });
+});

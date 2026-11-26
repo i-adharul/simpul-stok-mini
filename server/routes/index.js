@@ -25,5 +25,6 @@ router.use(authentication);
 router.get("/products", ProductController.getProducts);
 router.post("/products", authorization, ProductController.addProduct);
 router.post("/products/:id/movements", MovementController.create);
+router.get("/movements", MovementController.getMovements);
 
 module.exports = router;
