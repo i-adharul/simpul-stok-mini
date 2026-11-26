@@ -5,6 +5,7 @@ import { fetchProducts, updateStock } from "../features/productSlice";
 import ProductCard from "../components/ProductCard";
 import AddProductModal from "../components/AddProductModal";
 import MovementModal from "../components/MovementModal";
+import TryThisCard from "../components/TryThisCard";
 
 export default function ProductsPage() {
   const { data, loading, error } = useSelector((state) => state.product);
@@ -92,6 +93,8 @@ export default function ProductsPage() {
         onTypeChange={(type) => setMovement({ ...movement, type })}
         onSaved={(product) => dispatch(updateStock(product))}
       />
+
+      <TryThisCard />
 
       <div className="bg-white border border-base-300 rounded-xl p-3">
         <input

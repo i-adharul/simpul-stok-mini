@@ -21,6 +21,9 @@ function App() {
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/movements" element={<MovementsPage />} />
         </Route>
+
+        {/* Unknown address: back to the start instead of a blank page. */}
+        <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </BrowserRouter>
   );
