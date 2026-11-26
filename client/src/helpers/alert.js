@@ -27,18 +27,22 @@ function primaryColor() {
   return getComputedStyle(document.documentElement).getPropertyValue("--color-primary");
 }
 
-// target: pass the open <dialog>, otherwise the alert is drawn behind the modal and cannot be clicked.
-export function showError(err, target = "body") {
+// An open <dialog> makes the rest of the page inert, so the alert goes inside it to stay clickable.
+function alertTarget() {
+  return document.querySelector("dialog[open]") || "body";
+}
+
+export function showError(err) {
   const message = err.response?.data?.message;
   return Swal.fire({
     icon: "error",
     title: "Gagal",
     text: message ? messages[message] || message : "Tidak bisa terhubung ke server. Coba lagi sebentar.",
     confirmButtonColor: primaryColor(),
-    target,
+    target: alertTarget(),
   });
 }
 
 export function showSuccess(title, text) {
-  return Swal.fire({ icon: "success", title, text, confirmButtonColor: primaryColor() });
+  return Swal.fire({ icon: "success", title, text, confirmButtonColor: primaryColor(), target: alertTarget() });
 }

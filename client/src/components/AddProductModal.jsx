@@ -26,7 +26,7 @@ export default function AddProductModal({ modalRef, onAdded }) {
       await showSuccess("Produk ditambahkan", `${data.name} siap dicatat stoknya.`);
       onAdded();
     } catch (err) {
-      showError(err, modalRef.current);
+      showError(err);
     } finally {
       setLoading(false);
     }
