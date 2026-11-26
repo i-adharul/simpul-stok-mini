@@ -1,16 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchProducts } from "../features/productSlice";
+import { fetchProducts, updateStock } from "../features/productSlice";
 import ProductCard from "../components/ProductCard";
 import AddProductModal from "../components/AddProductModal";
+import MovementModal from "../components/MovementModal";
 
 export default function ProductsPage() {
   const { data, loading, error } = useSelector((state) => state.product);
   const dispatch = useDispatch();
   const { role } = useOutletContext();
   const [search, setSearch] = useState("");
-  const modalRef = useRef(null);
+  const addModalRef = useRef(null);
+  const movementModalRef = useRef(null);
+  const [movement, setMovement] = useState({ product: null, type: "in" });
+
+  function openMovement(product, type) {
+    setMovement({ product, type });
+    movementModalRef.current.showModal();
+  }
 
   // Wait until typing stops before asking the server. Also reloads after a role switch.
   useEffect(() => {
@@ -55,7 +63,7 @@ export default function ProductsPage() {
     content = (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {data.map((el) => (
-          <ProductCard key={el.id} product={el} />
+          <ProductCard key={el.id} product={el} onMove={openMovement} />
         ))}
       </div>
     );
@@ -70,13 +78,20 @@ export default function ProductsPage() {
         </div>
         {/* Hidden for staff; the server still answers 403 if staff calls the API. */}
         {role === "admin" && (
-          <button className="btn btn-primary" onClick={() => modalRef.current.showModal()}>
+          <button className="btn btn-primary" onClick={() => addModalRef.current.showModal()}>
             + Tambah produk
           </button>
         )}
       </div>
 
-      <AddProductModal modalRef={modalRef} onAdded={() => dispatch(fetchProducts(search.trim()))} />
+      <AddProductModal modalRef={addModalRef} onAdded={() => dispatch(fetchProducts(search.trim()))} />
+      <MovementModal
+        modalRef={movementModalRef}
+        product={movement.product}
+        type={movement.type}
+        onTypeChange={(type) => setMovement({ ...movement, type })}
+        onSaved={(product) => dispatch(updateStock(product))}
+      />
 
       <div className="bg-white border border-base-300 rounded-xl p-3">
         <input
