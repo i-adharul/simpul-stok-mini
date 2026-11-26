@@ -14,5 +14,6 @@ router.get("/health", async (req, res) => {
 
 router.post("/register", UserController.register);
 router.post("/login", UserController.login);
+router.post("/demo-login", UserController.demoLogin);
 
 module.exports = router;

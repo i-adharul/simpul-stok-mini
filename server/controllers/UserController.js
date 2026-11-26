@@ -44,6 +44,32 @@ class UserController {
       next(err);
     }
   }
+
+  static async demoLogin(req, res, next) {
+    try {
+      // Read on every request (not at start) so it can be switched off without a code change.
+      if (process.env.DEMO_MODE !== "true") throw { name: "NotFound", message: "Not found" };
+
+      const { role } = req.body || {};
+      if (role !== "admin" && role !== "staff") {
+        throw { name: "BadRequest", message: "Role must be admin or staff" };
+      }
+
+      // Look up by the seeded demo email, not by role: registered users are staff too.
+      const user = await User.findOne({ where: { email: `${role}@mail.com` } });
+      if (!user) throw { name: "NotFound", message: "Not found" };
+
+      const access_token = signToken({ id: user.id, email: user.email, role: user.role });
+
+      res.status(200).json({
+        access_token,
+        email: user.email,
+        role: user.role,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = UserController;
