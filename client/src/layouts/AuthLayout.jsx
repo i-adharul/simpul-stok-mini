@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from "react-router";
+import { Link, Navigate, Outlet } from "react-router";
 
 const points = [
   {
@@ -26,13 +26,14 @@ export default function AuthLayout() {
   return (
     <main className="min-h-screen bg-base-100 flex flex-col lg:flex-row">
       <section className="lg:w-[45%] bg-base-200 border-b lg:border-b-0 lg:border-r border-base-300 p-6 lg:p-14">
-        <div className="flex items-center gap-2 mb-6 lg:mb-12">
+        {/* The logo is the way back to the landing page. */}
+        <Link to="/" className="flex items-center gap-2 mb-6 lg:mb-12 w-fit">
           <span className="w-9 h-9 rounded-lg bg-primary text-primary-content grid place-items-center font-bold">
             S
           </span>
           <span className="text-xl font-bold">Simpul</span>
           <span className="badge badge-sm bg-base-100 border-base-300 text-primary font-semibold">Stok Mini</span>
-        </div>
+        </Link>
 
         <h1 className="text-2xl lg:text-4xl font-extrabold tracking-tight max-w-lg">
           Stok gudang yang angkanya bisa dipercaya.
