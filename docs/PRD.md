@@ -139,6 +139,7 @@ Work follows GitHub flow. One story = one short-lived branch (for example `e3-01
 | E5-01 | "Coba ini" guide card (VX-02), empty and error states (VX-08), phone check (VX-06) | M |
 | E5-02 | Demo reset script and daily cron (VX-05) | S |
 | E5-03 | Landing page S00 (`/`), logged-in users go to `/products` (VX-09) | M |
+| E5-04 | Small UI fixes: the login and register logo links back to the landing page | S |
 | E6-01 | Deploy: Neon database, EC2 with pm2 and nginx | M |
 | E6-02 | README final: pitch, demo link, GIF, "What this proves", "Where to look in the code" (VX-07) | S |
 
