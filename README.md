@@ -1,42 +1,33 @@
 # Simpul Stok Mini
 
-A small inventory app for a single warehouse: products, stock in and stock out, and a full movement history.
+A small single-warehouse inventory app where **stock can never go below zero**, even when two people take stock out at the same time.
 
-The project exists to show one thing done properly: **stock can never go below zero**. Every stock change is a database transaction that locks the product row, checks the quantity, writes the movement and updates the stock together, or does none of it.
+Demo: link added after deploy.
 
-## Status
+## What this proves
 
-In development. The product plan and the story list are in [docs/PRD.md](docs/PRD.md).
+- **Data integrity under concurrency**: every stock change is one database transaction that locks the product row (`SELECT ... FOR UPDATE`), checks the quantity, writes the movement, and updates the stock, or does none of it. A test fires parallel requests and checks the stock never goes negative.
+- **Roles and permissions**: Admin adds products, Staff records stock in and out (403 otherwise), and the role badge and switch make the difference visible in seconds.
+- **A complete small full-stack app**: REST API (Express, Sequelize, PostgreSQL), React SPA (Redux Toolkit, Tailwind, daisyUI), Jest + Supertest tests, CI on GitHub Actions.
+- **Built for visitors**: landing page, one-click demo login, a "Coba ini" guide card, phone layout, and a daily demo reset.
 
-- [ ] E0 Setup
-- [ ] E1 Authentication and demo login
-- [ ] E2 Products
-- [ ] E3 Stock in and stock out (transaction)
-- [ ] E4 Movement history
-- [ ] E5 Visitor experience and demo reset
-- [ ] E6 Deploy
+## Where to look in the code
 
-Demo: _not deployed yet_
+| File | Why |
+| ---- | --- |
+| [server/controllers/MovementController.js](server/controllers/MovementController.js) | The transaction with the row lock: the heart of the project |
+| [server/__tests__/movement.test.js](server/__tests__/movement.test.js) | Tests for stock in/out, the "Insufficient stock" rule, and parallel requests |
+| [server/middlewares/authentication.js](server/middlewares/authentication.js) and [server/middlewares/authorization.js](server/middlewares/authorization.js) | JWT check (loads the user from the database) and the admin-only rule |
+| [server/routes/index.js](server/routes/index.js) | All 8 routes in one place |
+| [client/src/components/MovementModal.jsx](client/src/components/MovementModal.jsx) | The stock in/out form and how the server's answer is shown |
 
-## Features
+## How it works
 
-- One-click demo login as Admin or Staff, no password needed.
-- Register and login with JWT. New accounts are `staff`; the seeded account is `admin`.
-- Product list with search by name.
-- Admins can add products. Staff cannot (403).
-- Any logged-in user can record stock in or stock out. Stock out larger than the current stock is rejected (400) and nothing is saved.
-- Movement history: who changed which product, by how much, and when.
-
-## Stack
-
-| Part | Tools |
-|---|---|
-| Server | Node.js, Express, Sequelize, PostgreSQL (Neon), bcryptjs, jsonwebtoken |
-| Client | React (Vite), React Router, Redux Toolkit, Axios, Tailwind CSS, daisyUI, SweetAlert2 |
-| Testing | Jest, Supertest |
-| Deploy | AWS EC2, nginx, pm2 |
-
-## Data model
+```mermaid
+flowchart LR
+  Browser[React client] -->|REST + JWT| API[Express API]
+  API -->|Sequelize, transaction + row lock| DB[(PostgreSQL)]
+```
 
 ```
 User 1 ─── * Movement * ─── 1 Product
@@ -46,50 +37,58 @@ User 1 ─── * Movement * ─── 1 Product
 - **Product**: name, unit, stock (never below 0)
 - **Movement**: ProductId, UserId, type (`in` | `out`), qty, note
 
-## Repository layout
+## Stack
 
-```
-server/    Express REST API
-client/    React client
-docs/      PRD.md (product plan and stories)
-data/      products.json, movements.json (seed data)
-api_doc.md API documentation
-```
+| Part | Tools |
+| ---- | ----- |
+| Server | Node.js, Express, Sequelize, PostgreSQL, bcryptjs, jsonwebtoken |
+| Client | React (Vite), React Router, Redux Toolkit, Axios, Tailwind CSS, daisyUI, SweetAlert2 |
+| Tests and CI | Jest, Supertest, GitHub Actions |
+
+API contract: [api_doc.md](api_doc.md). Product plan and stories: [docs/PRD.md](docs/PRD.md).
+
+## Demo accounts
+
+| Role | Email | Password |
+| ---- | ----- | -------- |
+| Admin | `admin@mail.com` | `admin123` |
+| Staff | `staff@mail.com` | `staff123` |
+
+The login page also has one-click buttons for both.
 
 ## Run locally
 
 Requires Node.js 20+ and PostgreSQL.
 
 ```bash
-# server
+# databases
+createdb simpul_stok_mini_dev
+createdb simpul_stok_mini_test
+
+# server (http://localhost:3000)
 cd server
-cp .env.example .env          # fill JWT_SECRET and database settings
+cp .env.example .env          # set DATABASE_URL, DATABASE_URL_TEST, JWT_SECRET, DEMO_MODE=true
 npm install
-npx sequelize db:create
-npx sequelize db:migrate
-npx sequelize db:seed:all
-npm run dev                   # http://localhost:3000
+npx sequelize-cli db:migrate
+npm run reset:demo            # seed the demo data
+npm run dev
 
-# client
+# client (http://localhost:5173)
 cd client
+cp .env.example .env          # VITE_API_URL=http://localhost:3000, VITE_THEME=express
 npm install
-npm run dev                   # http://localhost:5173
+npm run dev
 ```
-
-Demo account after seeding: `admin@mail.com` / `admin123`.
 
 ## Tests
 
 ```bash
 cd server
-npx sequelize --env test db:create
-npx sequelize --env test db:migrate
+NODE_ENV=test npx sequelize-cli db:migrate
 npm test
 ```
 
-## API
-
-See [api_doc.md](api_doc.md).
+CI runs the same tests with a PostgreSQL service, and builds the client, on every pull request.
 
 ## Operations
 
@@ -109,4 +108,3 @@ On the server, one crontab line (`crontab -e`). Cron uses the server clock, whic
 ```
 
 Adjust the paths to the real checkout and create the log folder first (`mkdir -p /home/ubuntu/logs`). If Node.js was installed with nvm, cron does not see it: use the full path from `which npm`. `sequelize-cli` is a dev dependency, so install the server with `npm ci` (not `--omit=dev`).
-
