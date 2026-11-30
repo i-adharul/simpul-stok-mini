@@ -74,7 +74,7 @@ npm run reset:demo            # seed the demo data
 npm run dev
 
 # client (http://localhost:5173)
-cd client
+cd ../client
 cp .env.example .env          # VITE_API_URL=http://localhost:3000, VITE_THEME=express
 npm install
 npm run dev
