@@ -2,7 +2,11 @@
 
 A small single-warehouse inventory app where **stock can never go below zero**, even when two people take stock out at the same time.
 
-Demo: link added after deploy.
+Live demo: **https://stok.adharul.my.id** (one click, no sign-up). API health: https://stok-api.adharul.my.id/health
+
+| Landing page | Products (admin) | Products on a phone (staff) |
+| --- | --- | --- |
+| ![Landing page](docs/screenshots/landing-desktop.png) | ![Products page as admin](docs/screenshots/products-desktop.png) | <img src="docs/screenshots/products-phone.png" alt="Products page on a phone as staff" width="220"> |
 
 ## What this proves
 
