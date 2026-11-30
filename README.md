@@ -2,7 +2,11 @@
 
 A small single-warehouse inventory app where **stock can never go below zero**, even when two people take stock out at the same time.
 
-Demo: link added after deploy.
+Live demo: **https://stok.adharul.my.id** (one click, no sign-up). API health: https://stok-api.adharul.my.id/health
+
+| Landing page | Products (admin) | Products on a phone (staff) |
+| --- | --- | --- |
+| ![Landing page](docs/screenshots/landing-desktop.png) | ![Products page as admin](docs/screenshots/products-desktop.png) | <img src="docs/screenshots/products-phone.png" alt="Products page on a phone as staff" width="220"> |
 
 ## What this proves
 
@@ -90,6 +94,12 @@ npm test
 
 CI runs the same tests with a PostgreSQL service, and builds the client, on every pull request.
 
+## Production
+
+- **Client**: Vercel, built from `client/` with `VITE_API_URL` and `VITE_THEME=express`. `client/vercel.json` sends every route to `index.html`, so a refresh on `/products` works.
+- **Server**: one shared EC2 instance. nginx is the only entry (HTTPS with Let's Encrypt via certbot); the app port is not public. pm2 keeps the Express app running and restarts it after a reboot.
+- **Database**: PostgreSQL on Neon. The production config turns on SSL (Neon accepts encrypted connections only) and turns off SQL logging.
+
 ## Operations
 
 ### Daily demo reset
@@ -104,7 +114,7 @@ npm run reset:demo
 On the server, one crontab line (`crontab -e`). Cron uses the server clock, which is UTC on EC2, so 03:00 WIB is 20:00 UTC:
 
 ```
-0 20 * * * cd /home/ubuntu/simpul-stok-mini/server && NODE_ENV=production npm run reset:demo >> /home/ubuntu/logs/simpul-stok-mini-reset.log 2>&1
+0 20 * * * cd /srv/simpul-stok-mini/server && NODE_ENV=production /usr/bin/npm run reset:demo >> /home/ubuntu/logs/simpul-stok-mini-reset.log 2>&1
 ```
 
-Adjust the paths to the real checkout and create the log folder first (`mkdir -p /home/ubuntu/logs`). If Node.js was installed with nvm, cron does not see it: use the full path from `which npm`. `sequelize-cli` is a dev dependency, so install the server with `npm ci` (not `--omit=dev`).
+This is the line used on the live server. Adjust the paths to your own checkout and create the log folder first (`mkdir -p /home/ubuntu/logs`). If Node.js was installed with nvm, cron does not see it: use the full path from `which npm`. `sequelize-cli` is a dev dependency, so install the server with `npm ci` (not `--omit=dev`).
